@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 LH 강원지역 중개보수 계산기</title>
+    <style>
+        body { font-family: 'Apple SD Gothic Neo', sans-serif; background-color: #f4f7f9; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { color: #007bff; text-align: center; margin-bottom: 25px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        select, input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; background-color: #007bff; color: white; border: none; border-radius: 5px; font-size: 18px; cursor: pointer; margin-top: 10px; }
+        button:hover { background-color: #0056b3; }
+        #result { margin-top: 25px; padding-top: 20px; border-top: 2px solid #eee; display: none; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 16px; }
+        .total { font-weight: bold; color: #d9534f; font-size: 20px; border-top: 1px solid #eee; pt: 10px; }
+        .warning { background: #fff3cd; padding: 15px; border-radius: 5px; font-size: 13px; color: #856404; margin-top: 20px; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📱 LH 강원 중개보수 계산기</h2>
+    
+    <div class="form-group">
+        <label>지원 유형 선택</label>
+        <select id="type">
+            <option value="280000">기존주택 (최대 28만원)</option>
+            <option value="300000">신혼부부 Ⅰ (최대 30만원)</option>
+            <option value="390000">신혼부부 Ⅱ (최대 39만원)</option>
+            <option value="999999999">다자녀 (전액 지원)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>전세 보증금 (원)</label>
+        <input type="number" id="deposit" placeholder="예: 150000000" step="10000">
+    </div>
+
+    <button onclick="calculate()">계산하기</button>
+
+    <div id="result">
+        <div class="result-item">
+            <span>법정 중개보수:</span>
+            <span id="legalFee">0원</span>
+        </div>
+        <div class="result-item">
+            <span>LH 지원액:</span>
+            <span id="lhSupport" style="color: blue;">- 0원</span>
+        </div>
+        <div class="result-item total">
+            <span>입주자 최종 부담금:</span>
+            <span id="myPay">0원</span>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ 주의사항</strong><br>
+            • 신규 이주 시에만 지원 (재계약/증액 제외)<br>
+            • 6개월 이내 퇴거 시 본인 전액 부담<br>
+            • 위 금액은 강원도 조례 요율을 바탕으로 산출되었습니다.
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const deposit = Number(document.getElementById('deposit').value);
+        const lhLimit = Number(document.getElementById('type').value);
+        
+        if (!deposit || deposit <= 0) {
+            alert("보증금을 정확히 입력해 주세요.");
+            return;
+        }
+
+        let legalFee = 0;
+
+        // 강원도 요율 로직 적용
+        if (deposit < 50000000) {
+            legalFee = Math.min(deposit * 0.005, 200000);
+        } else if (deposit < 100000000) {
+            legalFee = Math.min(deposit * 0.004, 300000);
+        } else if (deposit < 600000000) {
+            legalFee = deposit * 0.003;
+        } else {
+            alert("6억 원 이상의 요율은 별도 확인이 필요합니다.");
+            return;
+        }
+
+        // LH 지원액 결정 (법정 수수료와 한도액 중 작은 값)
+        const lhSupport = Math.min(legalFee, lhLimit);
+        
+        // 본인 부담금
+        const myPay = legalFee - lhSupport;
+
+        // 결과 표시
+        document.getElementById('legalFee').innerText = legalFee.toLocaleString() + "원";
+        document.getElementById('lhSupport').innerText = "- " + lhSupport.toLocaleString() + "원";
+        document.getElementById('myPay').innerText = myPay.toLocaleString() + "원";
+        document.getElementById('result').style.display = "block";
+    }
+</script>
+
+</body>
+</html>
